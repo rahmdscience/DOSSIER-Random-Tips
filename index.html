@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DOSSIER: RANDOM TIPS</title>
+
+    <meta name="theme-color" content="#f4f1ea" />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              ink: "#1a1a1a",
+              paper: "#f4f1ea",
+              paperDark: "#dcd7ce",
+              stamp: "#9e2a2b",
+              moss: "#386641",
+            },
+          },
+        },
+      };
+    </script>
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="min-h-screen relative">
+    <header
+      class="w-full p-4 border-b-4 border-ink bg-paper flex flex-col md:flex-row justify-between items-center z-50 relative"
+    >
+      <div class="flex items-center gap-2 mb-4 md:mb-0">
+        <h1 class="ui-text text-2xl font-bold tracking-tighter">
+          > DOSSIER: TIPS
+        </h1>
+      </div>
+
+      <div class="flex items-center gap-4 flex-wrap justify-center">
+        <div
+          id="streak-display"
+          class="neo-box px-3 py-1 flex items-center gap-2 text-sm shadow-[2px_2px_0px_#1a1a1a]"
+        >
+          <span class="text-stamp">⚡</span>
+          <span class="ui-text"
+            >[ STREAK: <span id="streak-count">0</span> ]</span
+          >
+        </div>
+
+        <button
+          id="achievements-btn"
+          class="neo-btn px-3 py-1 text-sm"
+          title="Pencapaian"
+        >
+          [ ACHV ]
+        </button>
+        <button
+          id="theme-btn"
+          class="neo-btn px-3 py-1 text-sm"
+          title="Pilih Tema"
+        >
+          [ TEMA ]
+        </button>
+        <button
+          id="favorites-btn"
+          class="neo-btn px-3 py-1 text-sm"
+          title="Lihat Favorit"
+        >
+          [ FAV ]
+        </button>
+      </div>
+    </header>
+
+    <main
+      class="w-full max-w-4xl mx-auto p-4 md:p-8 flex flex-col items-center gap-8 mt-4"
+    >
+      <div
+        class="absolute top-24 right-4 md:right-10 ui-text font-bold text-stamp transform rotate-12 border-4 border-stamp px-2 py-1 text-sm bg-paper pointer-events-none z-10 hidden md:block"
+      >
+        [ CLASSIFIED ]
+      </div>
+
+      <div
+        id="tod-card"
+        class="neo-box w-full p-4 bg-paperDark border-dashed border-4 border-ink"
+      >
+        <h2 class="ui-text text-sm border-b-2 border-ink pb-1 mb-2">
+          > HIGHLIGHT HARIAN
+        </h2>
+        <div id="tod-text" class="font-serif text-lg text-ink"></div>
+      </div>
+
+      <div id="tip-card" class="neo-box w-full p-6 md:p-10 bg-white relative">
+        <h1
+          class="font-serif text-4xl md:text-5xl font-bold text-ink mb-6 border-b-4 border-ink pb-4"
+        >
+          ARSIP IDE & TIPS
+        </h1>
+
+        <div
+          class="flex flex-col sm:flex-row gap-4 mb-8 bg-paper p-4 border-2 border-ink"
+        >
+          <div class="flex-grow flex gap-2">
+            <input
+              type="text"
+              id="search-input"
+              placeholder="> KATA KUNCI..."
+              class="neo-input w-full px-3 py-2 ui-text"
+            />
+            <button
+              id="reset-btn"
+              class="neo-btn px-4 whitespace-nowrap flex-shrink-0"
+              title="Reset"
+            >
+              [ X ]
+            </button>
+          </div>
+          <select
+            id="category-sort"
+            class="neo-input px-3 py-2 ui-text cursor-pointer"
+          ></select>
+        </div>
+
+        <div
+          id="tip-content-area"
+          class="bg-paper border-2 border-ink p-6 min-h-[220px] flex flex-col justify-center items-start relative"
+        >
+          <span
+            id="tip-category"
+            class="ui-text bg-ink text-paper px-2 py-1 text-xs absolute -top-3 left-4 border-2 border-ink"
+          >
+            KATEGORI
+          </span>
+          <blockquote class="w-full mt-4">
+            <p
+              id="tip-text"
+              class="font-serif text-2xl text-ink leading-relaxed font-bold"
+            ></p>
+            <footer
+              id="tip-source"
+              class="ui-text text-xs text-ink mt-6 pt-4 border-t-2 border-dashed border-ink"
+            ></footer>
+          </blockquote>
+
+          <div class="mt-6 flex w-full justify-end">
+            <button
+              id="like-btn"
+              class="neo-btn px-3 py-1 flex items-center gap-2 text-sm shadow-[2px_2px_0px_#1a1a1a]"
+            >
+              <svg
+                id="like-icon"
+                class="w-4 h-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 18.236V6.764L12.036 2.5a2 2 0 012.448 0l.236.236a2 2 0 01.56 1.414v2.294l2.163 4.326zM4 21V10a2 2 0 012-2h1"
+                />
+              </svg>
+              <span id="like-count" class="ui-text">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div
+          class="mt-8 flex flex-col md:flex-row gap-4 justify-between items-center bg-paperDark p-4 border-2 border-ink"
+        >
+          <div class="flex flex-wrap gap-2 justify-center">
+            <button
+              id="favorite-toggle-btn"
+              class="neo-btn p-3"
+              title="Favorit"
+            >
+              <svg
+                id="favorite-icon"
+                class="w-5 h-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                />
+              </svg>
+            </button>
+            <button id="copy-btn" class="neo-btn p-3" title="Salin">
+              <svg
+                class="w-5 h-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <rect width="14" height="14" x="8" y="8" rx="0" ry="0"></rect>
+                <path
+                  d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"
+                ></path>
+              </svg>
+            </button>
+            <button id="save-btn" class="neo-btn p-3" title="Simpan Gambar">
+              <svg
+                class="w-5 h-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+            </button>
+            <button id="share-btn" class="neo-btn p-3" title="Bagikan">
+              <svg
+                class="w-5 h-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.72"
+                ></path>
+                <path
+                  d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.72-1.72"
+                ></path>
+              </svg>
+            </button>
+          </div>
+          <button
+            id="new-tip-btn"
+            class="neo-btn bg-ink text-paper px-6 py-4 w-full md:w-auto text-lg shadow-[4px_4px_0px_#9e2a2b]"
+          >
+            [ BACA ARSIP BERIKUTNYA ]
+          </button>
+        </div>
+
+        <div class="text-center mt-6">
+          <a
+            href="https://www.instagram.com/rahmdsai/"
+            target="_blank"
+            class="ui-text text-xs bg-paper border border-ink px-2 py-1 hover:bg-ink hover:text-paper inline-block text-ink"
+          >
+            > AUTHORIZED PERSONNEL: RAHMAD SAINS
+          </a>
+        </div>
+      </div>
+    </main>
+
+    <div
+      id="favorites-modal"
+      class="modal-hidden fixed inset-0 z-50 flex items-center justify-center p-4"
+    >
+      <div class="modal-overlay fixed inset-0 bg-ink bg-opacity-90"></div>
+      <div
+        class="modal-content relative z-10 neo-box w-full max-w-2xl p-6 bg-paper"
+      >
+        <div
+          class="flex justify-between items-center mb-6 border-b-4 border-ink pb-2"
+        >
+          <h2 class="ui-text text-2xl">> ARSIP FAVORIT</h2>
+          <button
+            id="close-favorites-modal-btn"
+            class="neo-btn px-2 py-1 text-stamp border-stamp bg-paperDark"
+          >
+            [ X ]
+          </button>
+        </div>
+        <div
+          id="favorites-list"
+          class="overflow-y-auto space-y-4 max-h-[60vh] pr-2"
+        ></div>
+      </div>
+    </div>
+
+    <div
+      id="theme-modal"
+      class="modal-hidden fixed inset-0 z-50 flex items-center justify-center p-4"
+    >
+      <div class="modal-overlay fixed inset-0 bg-ink bg-opacity-90"></div>
+      <div
+        class="modal-content relative z-10 neo-box w-full max-w-sm p-6 bg-paper"
+      >
+        <div
+          class="flex justify-between items-center mb-6 border-b-4 border-ink pb-2"
+        >
+          <h2 class="ui-text text-xl">> KLASIFIKASI KERTAS</h2>
+          <button
+            id="close-theme-modal-btn"
+            class="neo-btn px-2 py-1 text-stamp border-stamp bg-paperDark"
+          >
+            [ X ]
+          </button>
+        </div>
+        <div class="grid grid-cols-1 gap-3">
+          <button
+            data-theme="dark"
+            class="theme-select-btn neo-btn w-full py-3"
+          >
+            [ STANDAR / CREAM ]
+          </button>
+          <button
+            data-theme="light"
+            class="theme-select-btn neo-btn w-full py-3 bg-white"
+          >
+            [ PUTIH BERSIH ]
+          </button>
+          <button
+            data-theme="matcha"
+            class="theme-select-btn neo-btn w-full py-3"
+            style="background-color: #d1dacb"
+          >
+            [ ARSIP TUA ]
+          </button>
+        </div>
+        <p
+          class="ui-text text-xs text-center mt-4 border-t-2 border-dashed border-ink pt-2"
+        >
+          *HANYA MERUBAH RONA KERTAS DASAR
+        </p>
+      </div>
+    </div>
+
+    <div
+      id="achievements-modal"
+      class="modal-hidden fixed inset-0 z-50 flex items-center justify-center p-4"
+    >
+      <div class="modal-overlay fixed inset-0 bg-ink bg-opacity-90"></div>
+      <div
+        class="modal-content relative z-10 neo-box w-full max-w-2xl p-6 bg-paper"
+      >
+        <div
+          class="flex justify-between items-center mb-6 border-b-4 border-ink pb-2"
+        >
+          <h2 class="ui-text text-2xl">> STATUS AGEN</h2>
+          <button
+            id="close-achievements-modal-btn"
+            class="neo-btn px-2 py-1 text-stamp border-stamp bg-paperDark"
+          >
+            [ X ]
+          </button>
+        </div>
+        <div class="text-center mb-6 bg-ink text-paper p-4 border-4 border-ink">
+          <p class="ui-text text-lg">
+            NILAI KREDIT:
+            <span id="points-display" class="font-bold text-2xl text-moss"
+              >0</span
+            >
+          </p>
+        </div>
+        <div
+          id="badges-list"
+          class="overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-4 max-h-[50vh] pr-2"
+        ></div>
+      </div>
+    </div>
+
+    <div
+      id="capture-container"
+      class="fixed -top-[9999px] -left-[9999px] w-[640px] h-[640px] p-8 flex flex-col justify-center items-center bg-paper text-ink border-[12px] border-ink"
+      style="
+        background-image: radial-gradient(#dcd7ce 2px, transparent 2px);
+        background-size: 20px 20px;
+      "
+    >
+      <div
+        class="w-full h-full p-8 flex flex-col bg-white border-4 border-ink shadow-[12px_12px_0px_#1a1a1a] relative"
+      >
+        <div
+          class="absolute -top-4 -right-4 font-bold text-stamp transform rotate-12 border-4 border-stamp px-3 py-1 text-xl bg-paper"
+          style="
+            font-family: &quot;Courier Prime&quot;, monospace;
+            text-transform: uppercase;
+          "
+        >
+          [ CLASSIFIED DATA ]
+        </div>
+
+        <div class="flex items-center gap-3 border-b-4 border-ink pb-4">
+          <h2
+            class="text-3xl font-bold"
+            style="
+              font-family: &quot;Courier Prime&quot;, monospace;
+              text-transform: uppercase;
+            "
+          >
+            DOSSIER: TIPS
+          </h2>
+        </div>
+        <div
+          class="flex-grow flex flex-col items-center justify-center relative"
+        >
+          <span
+            id="capture-category"
+            class="bg-ink text-paper px-3 py-1 mb-6 text-xl"
+            style="
+              font-family: &quot;Courier Prime&quot;, monospace;
+              text-transform: uppercase;
+            "
+          ></span>
+          <p
+            id="capture-text"
+            class="text-3xl leading-relaxed font-bold text-center"
+            style="font-family: &quot;Crimson Text&quot;, serif"
+          ></p>
+          <footer
+            id="capture-source"
+            class="text-xl mt-8 pt-4 border-t-2 border-dashed border-ink w-full text-center"
+            style="
+              font-family: &quot;Courier Prime&quot;, monospace;
+              text-transform: uppercase;
+            "
+          ></footer>
+        </div>
+        <div
+          class="flex justify-between items-center mt-auto border-t-4 border-ink pt-4"
+          style="
+            font-family: &quot;Courier Prime&quot;, monospace;
+            text-transform: uppercase;
+          "
+        >
+          <p class="text-xl font-bold">ID: RAHMAD_SAINS</p>
+          <p class="text-xl font-bold">AUTHORIZED COPY</p>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="notification"
+      class="fixed bottom-5 right-5 bg-ink text-paper px-4 py-3 border-4 border-moss shadow-[4px_4px_0px_#386641] ui-text hidden z-50"
+    ></div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
